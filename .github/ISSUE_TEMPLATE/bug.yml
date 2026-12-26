@@ -1,0 +1,9 @@
+name: Something doesn't work
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened?, description: What did you do, what did you expect and what did you see? Leave out names, email addresses and keys. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Your system, placeholder: "macOS 26, Node 24, Chrome" }

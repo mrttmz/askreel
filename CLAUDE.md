@@ -1,4 +1,4 @@
-# Viral Studio
+# AskReel
 
 A tool that helps people make content that spreads. Speak the user's language; files in this repo are in English.
 
@@ -32,7 +32,7 @@ Add an agent only after the same job has gone wrong three times. Do small jobs y
 - `studio/channel/`: `art.html`, the pictures it draws and `about.md`, made by `/look`.
 - `studio/RESULTS.csv`: the numbers for each video.
 - `studio/videos/NNN-short-name/`: `script.md`, source code and `video.mp4`. MP4s are rendered again from source.
-- `studio/channel.json`, `uploads.json`, `STATS.csv`: written by `tools/youtube.mjs`. YouTube keys live in `~/.config/viral-studio`; never read them out, print them or copy them into a repo.
+- `studio/channel.json`, `uploads.json`, `STATS.csv`: written by `tools/youtube.mjs`. YouTube keys live in `~/.config/askreel`; never read them out, print them or copy them into a repo.
 - `app/`: the panel (`npm start`), a local page with Claude Code working behind it.
 - `tools/`: shared rendering code, public, with nothing personal in it.
 

@@ -2,20 +2,22 @@
 //   node tools/youtube.mjs auth                                   sign in once in the browser
 //   node tools/youtube.mjs whoami                                 show the connected channel
 //   node tools/youtube.mjs publish <video folder> --at <ISO time> upload now, YouTube makes it public at that time
-//   node tools/youtube.mjs publish <video folder> --public|--private
+//   node tools/youtube.mjs publish <video folder> --public|--unlisted|--private
 //   node tools/youtube.mjs stats                                  print the numbers and append them to studio/STATS.csv
-// Credentials live in ~/.config/viral-studio, never in a repo.
+//   node tools/youtube.mjs disconnect                             end the access and delete what came from YouTube
+//   node tools/youtube.mjs tidy                                   delete numbers that were not confirmed for 30 days
+// Credentials live in ~/.config/askreel, never in a repo.
 import { createHash, randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CONFIG = path.join(homedir(), ".config", "viral-studio"), CLIENT = path.join(CONFIG, "client.json"), TOKEN = path.join(CONFIG, "token.json");
+const CONFIG = process.env.ASKREEL_CONFIG ?? path.join(homedir(), ".config", "askreel"), CLIENT = path.join(CONFIG, "client.json"), TOKEN = path.join(CONFIG, "token.json");
 const STUDIO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "studio");
-const CHANNEL = path.join(STUDIO, "channel.json"), UPLOADS = path.join(STUDIO, "uploads.json"), STATS = path.join(STUDIO, "STATS.csv");
+const CHANNEL = path.join(STUDIO, "channel.json"), UPLOADS = path.join(STUDIO, "uploads.json"), STATS = path.join(STUDIO, "STATS.csv"), RESULTS = path.join(STUDIO, "RESULTS.csv");
 const SCOPES = ["youtube.upload", "youtube.readonly", "yt-analytics.readonly"].map((s) => `https://www.googleapis.com/auth/${s}`);
 const API = "https://www.googleapis.com/youtube/v3";
 const stop = (message) => { console.error(message); process.exit(1); };
@@ -43,7 +45,23 @@ async function checkedChannel() {
   const mine = await myChannel(), want = read(CHANNEL);
   if (!want) stop("studio/channel.json is missing. Run auth first.");
   if (mine.id !== want.id) stop(`Wrong channel: signed in to "${mine.snippet.title}", expected "${want.title}". Run auth again and choose the right one.`);
+  writeFileSync(CHANNEL, JSON.stringify({ id: mine.id, title: mine.snippet.title, checked: new Date().toISOString() }, null, 2) + "\n");
   return mine;
+}
+// YouTube's rules: stored numbers must be confirmed every 30 days, or deleted.
+function forgetNumbers() { rmSync(STATS, { force: true }); if (existsSync(RESULTS)) writeFileSync(RESULTS, readFileSync(RESULTS, "utf8").split("\n")[0] + "\n"); }
+function tidy() {
+  if (!existsSync(STATS)) return;
+  const checked = new Date(read(CHANNEL)?.checked ?? statSync(STATS).mtime).getTime();
+  if (!(Date.now() - checked < 30 * 86400000)) { forgetNumbers(); console.log("Deleted YouTube numbers that were not confirmed for 30 days."); }
+}
+async function disconnect() {
+  const token = read(TOKEN)?.refresh_token; let ended = !token;
+  if (token) try { const res = await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", body: new URLSearchParams({ token }) }); ended = res.ok || (await res.json()).error === "invalid_token"; } catch {}
+  rmSync(TOKEN, { force: true }); rmSync(CHANNEL, { force: true }); forgetNumbers();
+  const uploads = read(UPLOADS); if (uploads) writeFileSync(UPLOADS, JSON.stringify(Object.fromEntries(Object.entries(uploads).map(([n, { id, ...own }]) => [n, own])), null, 2) + "\n");
+  if (!ended) stop("The data here is deleted, but Google could not be reached. Remove the app at https://myaccount.google.com/connections too.");
+  console.log("Disconnected. Your videos stay on YouTube.");
 }
 
 async function auth() {
@@ -68,7 +86,7 @@ async function auth() {
   if (!token.refresh_token) stop("Google sent no long-lived token. Run auth again.");
   access = token.access_token; const mine = await myChannel(), want = read(CHANNEL);
   if (want && want.id !== mine.id) stop(`You chose "${mine.snippet.title}", but this studio belongs to "${want.title}". Nothing was saved. Run auth again.`);
-  save({ refresh_token: token.refresh_token }); if (!want) writeFileSync(CHANNEL, JSON.stringify({ id: mine.id, title: mine.snippet.title }, null, 2) + "\n");
+  save({ refresh_token: token.refresh_token }); if (!want) writeFileSync(CHANNEL, JSON.stringify({ id: mine.id, title: mine.snippet.title, checked: new Date().toISOString() }, null, 2) + "\n");
   console.log(`Connected to ${mine.snippet.title}.`);
 }
 
@@ -79,9 +97,9 @@ async function publish(dir, flag, when) {
   if (typeof meta.madeForKids !== "boolean") stop("publish.json must say madeForKids: true or false.");
   const uploads = read(UPLOADS, {}); if (uploads[name]) stop(`${name} is already uploaded: https://youtube.com/shorts/${uploads[name].id}`);
   const status = { selfDeclaredMadeForKids: meta.madeForKids, privacyStatus: "private" };
-  if (flag === "--public") status.privacyStatus = "public";
+  if (flag === "--public" || flag === "--unlisted") status.privacyStatus = flag.slice(2);
   else if (flag === "--at") { const d = new Date(when); if (!/(Z|[+-]\d\d:\d\d)$/.test(when ?? "") || !(d.getTime() > Date.now() + 600000)) stop("--at needs a time zone and must be at least 10 minutes ahead, like 2027-01-02T19:00:00+03:00"); status.publishAt = d.toISOString(); }
-  else if (flag !== "--private") stop("Choose --at <time>, --public or --private.");
+  else if (flag !== "--private") stop("Choose --at <time>, --public, --unlisted or --private.");
   const channel = await checkedChannel(), bytes = readFileSync(file);
   const start = await call("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", { method: "POST", headers: { "Content-Type": "application/json", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": String(bytes.length) }, body: JSON.stringify({ snippet: { title: meta.title, description: meta.description, tags: meta.tags, categoryId: meta.categoryId ?? "27", defaultLanguage: meta.language ?? "en" }, status }) });
   const video = await (await call(start.headers.get("location"), { method: "PUT", headers: { "Content-Type": "video/mp4" }, body: bytes })).json();
@@ -92,15 +110,17 @@ async function publish(dir, flag, when) {
 }
 
 async function stats() {
-  const uploads = read(UPLOADS, {}), names = Object.keys(uploads); if (!names.length) stop("Nothing has been uploaded yet.");
-  const channel = await checkedChannel(), today = new Date().toISOString().slice(0, 10), rows = [];
+  const uploads = read(UPLOADS, {}), names = Object.keys(uploads).filter((n) => uploads[n].id); if (!names.length) stop("Nothing has been uploaded yet.");
+  tidy();
+  const channel = await checkedChannel(), today = new Date().toISOString().slice(0, 10), rows = [], gone = [];
   for (let i = 0; i < names.length; i += 50) {
     const part = names.slice(i, i + 50), ids = part.map((n) => uploads[n].id);
     const live = Object.fromEntries((await get(`${API}/videos?part=statistics,status&id=${ids}`)).items.map((v) => [v.id, v]));
     let deep = {}; try { const r = await get(`https://youtubeanalytics.googleapis.com/v2/reports?${new URLSearchParams({ ids: "channel==MINE", startDate: "2020-01-01", endDate: today, metrics: "averageViewPercentage,averageViewDuration,subscribersGained", dimensions: "video", filters: `video==${ids}` })}`); deep = Object.fromEntries((r.rows ?? []).map((x) => [x[0], x.slice(1)])); } catch (e) { console.error(`Detailed numbers are not available: ${e.message}`); }
-    for (const n of part) { const v = live[uploads[n].id], d = deep[uploads[n].id] ?? []; rows.push({ video: n, visibility: v?.status.privacyStatus ?? "not found", views: v?.statistics.viewCount ?? "", likes: v?.statistics.likeCount ?? "", comments: v?.statistics.commentCount ?? "", watched_percent: d[0] ?? "", watched_seconds: d[1] ?? "", new_subscribers: d[2] ?? "" }); }
+    for (const n of part) { const v = live[uploads[n].id]; if (!v) { gone.push(n); continue; } const d = deep[uploads[n].id] ?? []; rows.push({ video: n, visibility: v.status.privacyStatus, views: v.statistics.viewCount ?? "", likes: v.statistics.likeCount ?? "", comments: v.statistics.commentCount ?? "", watched_percent: d[0] ?? "", watched_seconds: d[1] ?? "", new_subscribers: d[2] ?? "" }); }
   }
   if (!existsSync(STATS)) writeFileSync(STATS, "date,video,visibility,views,likes,comments,watched_percent,watched_seconds,new_subscribers\n");
+  if (gone.length) { writeFileSync(STATS, readFileSync(STATS, "utf8").split("\n").filter((l) => !gone.includes(l.split(",")[1])).join("\n")); console.log(`No longer on YouTube, numbers deleted: ${gone.join(", ")}`); }
   appendFileSync(STATS, rows.map((r) => [today, ...Object.values(r)].join(",") + "\n").join(""));
   console.log(`${channel.snippet.title}: ${channel.statistics.subscriberCount} subscribers`); console.table(rows);
 }
@@ -111,5 +131,7 @@ try {
   else if (command === "whoami") console.log((await checkedChannel()).snippet.title);
   else if (command === "publish" && args[0]) await publish(...args);
   else if (command === "stats") await stats();
-  else stop("Commands: auth, whoami, publish <folder> --at <time>|--public|--private, stats");
+  else if (command === "disconnect") await disconnect();
+  else if (command === "tidy") tidy();
+  else stop("Commands: auth, whoami, publish <folder> --at <time>|--public|--unlisted|--private, stats, disconnect, tidy");
 } catch (e) { stop(e.message); }

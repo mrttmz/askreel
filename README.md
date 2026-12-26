@@ -1,10 +1,10 @@
-# Viral Studio
+# AskReel
 
 **Answer a few questions, get content ideas that fit you, and let Claude make the videos.**
 
 ![The panel: a road map, the steps of a video and your videos on the left, Claude on the right](docs/images/2-working.png)
 
-Viral Studio is a visual panel that opens in your browser and runs on your own computer, with **[Claude Code](https://claude.com/claude-code) working behind it**. You see your road map, watch each video take shape, and publish it with one button. If you prefer the terminal, everything also works as commands inside Claude Code.
+AskReel is a visual panel that opens in your browser and runs on your own computer, with **[Claude Code](https://claude.com/claude-code) working behind it**. You see your road map, watch each video take shape, and publish it with one button. If you prefer the terminal, everything also works as commands inside Claude Code.
 
 It is for people who want to grow on YouTube, TikTok or Instagram and don't know where to start, or don't have the time to script and edit everything themselves.
 
@@ -18,11 +18,11 @@ This is a real run. The answers were "YouTube, free tools only, nothing of me on
 
 <table>
 <tr>
-<td width="72%"><img src="docs/images/3-watch.png" alt="The finished video in the panel, with its title and description ready to edit"></td>
+<td width="72%"><img src="docs/images/3-watch.png" alt="A finished video in the panel, with its title and description ready to edit"></td>
 <td><img src="docs/images/example.gif" alt="The finished video: a cartoon octopus whose heart stops while it swims"></td>
 </tr>
 <tr>
-<td>You watch it, edit the title and publish</td>
+<td>You watch, edit the title and publish (shown here with another video)</td>
 <td>The video it made (with sound in the original)</td>
 </tr>
 </table>
@@ -36,6 +36,10 @@ This is a real run. The answers were "YouTube, free tools only, nothing of me on
 - **A second pair of eyes.** A separate agent watches each video like a first-time viewer and checks the facts.
 - **A memory.** It writes down what worked, so the next session starts where the last one ended.
 - **A free option.** It always suggests at least one direction that needs no paid tools besides Claude.
+
+It can draw the look of your channel too. These came from one click, for a made-up channel:
+
+![Three profile pictures and a banner with a cartoon octopus](docs/images/4-look.png)
 
 ## What you need
 
@@ -60,7 +64,7 @@ You use the terminal only to start it. Everything else happens in your browser.
 
 **1. Sign in to Claude.** Run `claude` once in a terminal and sign in. Skip this if you already use Claude Code.
 
-**2. Download and start Viral Studio.**
+**2. Download and start AskReel.**
 
 ```bash
 git clone https://github.com/mrttmz/viral-studio.git
@@ -75,11 +79,23 @@ npm start
 
 **4. Choose a direction.** After a few minutes of research, Claude suggests three. Click the one you like and it starts on the first video. You can follow each step on the panel.
 
-**5. Watch and publish.** Click the finished video under **Your videos**. If you want changes, tell Claude on the right: "make the opening faster". To publish with one button, connect your YouTube channel once with [this guide](docs/youtube-setup.md), or upload the file yourself.
+**5. Watch and publish.** Click the finished video under **Your videos**. If you want changes, tell Claude on the right: "make the opening faster". To publish, see the next section.
 
-To stop the panel, press Ctrl+C in the terminal. To open it again, run `npm start` in the same folder. Your work is still there.
+To stop the panel, press Ctrl+C in the terminal. To open it again, run `npm start` in the same folder. On a Mac you can also double-click **AskReel.command** in the folder. Your work is still there.
 
 The panel is in English, with Turkish as an option, and Claude answers in the language you write in.
+
+### Publish
+
+| Platform | How | Setup |
+|---|---|---|
+| **YouTube** | Uploads from the panel, right away or on a date you choose, and fetches your numbers | Once, about 15 minutes. Press **Set up YouTube**; every step has a button |
+| **Instagram** | Press **Instagram** on a video. It opens the site, copies the caption and shows you the file to drop in | None |
+| **TikTok** | The same, on TikTok's upload page | None |
+
+![The YouTube setup: six steps, each with a button that opens the right page](docs/images/5-connect.png)
+
+YouTube needs a setup because Google asks for a free key that belongs to you. Instagram and TikTok only allow automatic posting through apps they have approved, so the last click there is yours.
 
 ### Prefer the terminal?
 
@@ -107,7 +123,7 @@ Run `claude` in the folder and type `/go-viral`. You can add what you already kn
 2. **Research.** It looks up what works now on your platforms and the current monetization rules.
 3. **Three directions.** Each comes with an example opening, effort, cost and main risk. You choose one.
 4. **First video.** The `producer` agent makes it, the `reviewer` agent checks it, and it is fixed once if needed.
-5. **You approve, it publishes.** On YouTube it can upload and schedule the videos you approve and fetch the numbers later. For TikTok and Instagram, you upload the file yourself.
+5. **You approve, it publishes.** On YouTube it can upload and schedule the videos you approve and fetch the numbers later. For TikTok and Instagram, it prepares everything and you make the last click.
 6. **It learns.** Three series with five videos each. The best one gets more videos, the worst one is dropped.
 
 ## Commands
@@ -131,7 +147,7 @@ Your answers, ideas, stats and videos are saved in the `studio/` folder. Git ign
 
 To continue on another computer, run `/handoff` and let it set up a **private** repo for `studio/`. On the other computer, clone this repo, clone your private repo into a folder named `studio` inside it, and say "continue where we left off". Finished MP4 files and voice recordings are not backed up this way, so keep your recordings somewhere safe.
 
-To publish from the tool, connect your channel once with [this guide](docs/youtube-setup.md). The keys stay on your computer, outside the repo.
+The YouTube setup is also written down in [this guide](docs/youtube-setup.md). The keys stay on your computer, outside the repo.
 
 ## What the panel can do on your computer
 
@@ -152,7 +168,18 @@ What you type is processed by Claude under the terms of your own Claude account.
 
 Buy followers or views, fake engagement, repost other people's content, impersonate anyone, invent facts, or suggest dangerous challenges.
 
-You are responsible for what you publish. Check each platform's rules, including the ones on labelling AI-made content.
+You are responsible for what you publish. Before you publish, check that:
+
+- you own or may use everything in the video, including music, fonts and names;
+- it is marked as made for kids if children are its audience, even if you did not plan it that way;
+- realistic AI-made scenes and paid promotion are labelled;
+- you follow the tax rules of your country once you earn money.
+
+This is general information, not legal advice.
+
+## Privacy
+
+Your data stays on your computer and nothing is sent to the makers of this tool. [PRIVACY.md](PRIVACY.md) lists what is stored if you connect YouTube, and how to delete it.
 
 ## Make it your own
 
@@ -177,7 +204,13 @@ Everything is plain text, so you can change it, or ask Claude to change it for y
 | "Port 4747 is in use" | The panel may already be open. To use another port: `PORT=4848 npm start` |
 | Claude does not answer | Run `claude` in a terminal and check that you are signed in and have not reached your plan's limit |
 | The video is not made | Check that `ffmpeg -version` works and Google Chrome is installed |
-| YouTube asks you to sign in again | Google ends the sign-in every 7 days. Run `node tools/youtube.mjs auth` |
+| YouTube asks you to sign in again | Google ends the sign-in every 7 days. Press **Sign in again** at the top of the panel |
+
+## Contributing
+
+AskReel is open source and **every kind of contribution is welcome**: code, translations, animation tips, bug reports and ideas. Fork the repo, make your change and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, step by step, with good places to start.
+
+If the tool helps you, a star helps other people find it.
 
 ## Status
 
@@ -185,4 +218,4 @@ This is an early version, tested on a Mac. If something doesn't work or a questi
 
 ## License
 
-[MIT](LICENSE). This is an independent project and is not affiliated with Anthropic.
+[MIT](LICENSE). This is an independent project and is not affiliated with Anthropic, YouTube, Google, Instagram or TikTok. Their names belong to their owners. Your use of YouTube through this tool is subject to the [YouTube Terms of Service](https://www.youtube.com/t/terms).

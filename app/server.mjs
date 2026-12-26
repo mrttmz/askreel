@@ -1,15 +1,15 @@
-// The Viral Studio panel: a local page with Claude Code working behind it. Start with `npm start`.
+// The AskReel panel: a local page with Claude Code working behind it. Start with `npm start`.
 // It listens on this computer only, and every request needs the secret that the page receives when it loads.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = process.env.VIRAL_STUDIO_ROOT ?? path.join(HERE, "..");
-const STUDIO = path.join(ROOT, "studio"), VIDEOS = path.join(STUDIO, "videos"), CHANNEL = path.join(STUDIO, "channel"), CLAUDE = process.env.VIRAL_STUDIO_CLAUDE ?? "claude";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = process.env.ASKREEL_ROOT ?? path.join(HERE, "..");
+const STUDIO = path.join(ROOT, "studio"), VIDEOS = path.join(STUDIO, "videos"), CONFIG = process.env.ASKREEL_CONFIG ?? path.join(homedir(), ".config", "askreel"), CHANNEL = path.join(STUDIO, "channel"), CLAUDE = process.env.ASKREEL_CLAUDE ?? "claude";
 const SECRET = randomBytes(24).toString("hex"), PORT = Number(process.env.PORT ?? 4747);
 const text = (file) => (existsSync(file) ? readFileSync(file, "utf8") : "");
 const json = (file, fallback) => { try { return JSON.parse(text(file)); } catch { return fallback; } };
@@ -20,8 +20,8 @@ const tools = { claude: has(CLAUDE, "--version"), ffmpeg: has("ffmpeg", "-versio
 
 // What Claude may do from the panel. Uploading, pushing and changing the tool itself are left to the person.
 const ALLOWED = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Agent", "Skill", "TodoWrite", "Bash(node tools/render.mjs *)", "Bash(node tools/art.mjs *)", "Bash(ffmpeg *)", "Bash(ffprobe *)"];
-const DENIED = ["AskUserQuestion", "Bash(node tools/youtube.mjs *)", "Bash(git *)", "Edit(/app/**)", "Edit(/tools/**)", "Edit(/.claude/**)", "Edit(/CLAUDE.md)", "Edit(/package.json)", "Read(~/.config/viral-studio/**)", "Read(~/.ssh/**)", "Read(//**/.env*)"];
-const PANEL = `You are answering inside the Viral Studio panel, a web page. The person sees your text, not your tool calls. Write short, plain messages with simple Markdown.
+const DENIED = ["AskUserQuestion", "Bash(node tools/youtube.mjs *)", "Bash(git *)", "Edit(/app/**)", "Edit(/tools/**)", "Edit(/.claude/**)", "Edit(/CLAUDE.md)", "Edit(/package.json)", "Edit(/*.command)", "Edit(/.github/**)", "Read(~/.config/askreel/**)", "Read(~/.ssh/**)", "Read(//**/.env*)"];
+const PANEL = `You are answering inside the AskReel panel, a web page. The person sees your text, not your tool calls. Write short, plain messages with simple Markdown.
 The question tool does not exist here. When you need a choice, ask in one sentence and end the message with a fenced block marked "choices" that holds a JSON array of 2 to 4 short answers.
 The panel shows studio/plan.json as a road map and the folders in studio/videos as cards, so keep plan.json current. Do not open files or videos for the person.
 Save files with the Write and Edit tools and run one command at a time: combined shell commands are refused here.
@@ -36,10 +36,10 @@ function state() {
     return { name, meta, title: meta?.title ?? text(path.join(dir, "script.md")).match(/^# (?:\d+ )?(.+)/m)?.[1] ?? name, ready: existsSync(file) ? Math.round(statSync(file).mtimeMs) : 0, upload: uploads[name] ?? null, stats: stats[name] ?? null };
   }) : [];
   const art = existsSync(CHANNEL) ? readdirSync(CHANNEL).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4)).filter(artFile).sort().map((name) => ({ name, at: Math.round(statSync(artFile(name)).mtimeMs) })) : [];
-  return { art, chosen: json(path.join(CHANNEL, "chosen.json"), null)?.name ?? null, about: text(path.join(CHANNEL, "about.md")).trim(), profile: existsSync(path.join(STUDIO, "PROFILE.md")), plan: json(path.join(STUDIO, "plan.json"), null), videos, tools, channel: existsSync(path.join(homedir(), ".config", "viral-studio", "token.json")) ? json(path.join(STUDIO, "channel.json"), null)?.title ?? null : null, busy: !!running };
+  return { art, chosen: json(path.join(CHANNEL, "chosen.json"), null)?.name ?? null, about: text(path.join(CHANNEL, "about.md")).trim(), profile: existsSync(path.join(STUDIO, "PROFILE.md")), plan: json(path.join(STUDIO, "plan.json"), null), videos, tools, canConnect: existsSync(path.join(CONFIG, "client.json")), channel: existsSync(path.join(CONFIG, "token.json")) ? json(path.join(STUDIO, "channel.json"), null)?.title ?? null : null, busy: !!running };
 }
 
-let running = null, session = json(path.join(STUDIO, "panel.json"), {}).session;
+let running = null, signIn = null, session = json(path.join(STUDIO, "panel.json"), {}).session;
 function remember(id) { session = id; mkdirSync(STUDIO, { recursive: true }); writeFileSync(path.join(STUDIO, "panel.json"), JSON.stringify({ session: id ?? null }) + "\n"); }
 
 function chat(message, res) {
@@ -85,6 +85,29 @@ function tool(args, res) {
   let out = ""; child.stdout.on("data", (d) => { out += d; }); child.stderr.on("data", (d) => { out += d; });
   child.on("close", (code) => reply(res, code === 0 ? 200 : 400, { message: out.trim() }));
 }
+// Google's own page handles the sign-in. A new attempt replaces one that was left open.
+function connect(res) {
+  signIn?.kill("SIGTERM");
+  const child = spawn(process.execPath, [path.join(ROOT, "tools", "youtube.mjs"), "auth"], { cwd: ROOT }); signIn = child;
+  let out = ""; child.stdout.on("data", (d) => { out += d; }); child.stderr.on("data", (d) => { out += d; });
+  child.on("close", (code) => { if (signIn === child) signIn = null; reply(res, code === 0 ? 200 : 400, { message: code === null ? "" : out.trim().split("\n").pop() }); });
+}
+// Saves the key file that the person downloaded from Google. It stays outside the repo and is readable only by them.
+function saveClient(raw, res) {
+  let c; try { c = JSON.parse(raw).installed; } catch {}
+  if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(c?.client_id ?? "") || typeof c.client_secret !== "string") return reply(res, 400, { message: "This is not the key file of a Desktop app. Create a client of the type Desktop app and download its JSON file." });
+  const file = path.join(CONFIG, "client.json"), token = path.join(CONFIG, "token.json");
+  if (json(file, null)?.installed?.client_id !== c.client_id) rmSync(token, { force: true });
+  mkdirSync(CONFIG, { recursive: true, mode: 0o700 }); writeFileSync(file, JSON.stringify({ installed: c }), { mode: 0o600 }); chmodSync(file, 0o600);
+  reply(res, 200, {});
+}
+// Shows a finished video in Finder or the file manager, ready to drag into another site.
+function reveal(name, res) {
+  const dir = videoDir(name), file = dir && path.join(dir, "video.mp4"); if (!file || !existsSync(file)) return reply(res, 400, { message: "Not found" });
+  const [command, args] = process.platform === "darwin" ? ["open", ["-R", file]] : process.platform === "win32" ? ["explorer", [`/select,${file}`]] : ["xdg-open", [dir]];
+  if (!process.env.NO_OPEN) spawn(command, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+  reply(res, 200, {});
+}
 const reply = (res, status, body) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); };
 async function body(req) { let s = ""; for await (const d of req) { s += d; if (s.length > 100000) throw new Error("Too long"); } return JSON.parse(s || "{}"); }
 
@@ -120,15 +143,19 @@ export const server = createServer(async (req, res) => {
     if (req.method !== "POST") return reply(res, 404, { message: "Not found" });
     const input = await body(req);
     if (url.pathname === "/api/stop") { if (running) { running.stoppedByPerson = true; running.kill("SIGTERM"); } return reply(res, 200, {}); }
+    if (url.pathname === "/api/reveal") return reveal(input.name, res);
+    if (url.pathname === "/api/client") return saveClient(input.text, res);
     if (running) return reply(res, 409, { message: "Claude is still working." });
     if (url.pathname === "/api/chat") return typeof input.message === "string" && input.message.trim() ? chat(input.message, res) : reply(res, 400, { message: "Empty message" });
     if (url.pathname === "/api/new") { remember(null); return reply(res, 200, {}); }
     if (url.pathname === "/api/avatar") { const file = /^profile-/.test(input.name) && artFile(input.name); if (!file) return reply(res, 400, { message: "Not found" }); copyFileSync(file, path.join(CHANNEL, "profile.png")); writeFileSync(path.join(CHANNEL, "chosen.json"), JSON.stringify({ name: input.name }) + "\n"); return reply(res, 200, {}); }
+    if (url.pathname === "/api/connect") return existsSync(path.join(CONFIG, "client.json")) ? connect(res) : reply(res, 400, { message: "Follow docs/youtube-setup.md first." });
     if (url.pathname === "/api/stats") return tool(["stats"], res);
+    if (url.pathname === "/api/disconnect") { signIn?.kill("SIGTERM"); return tool(["disconnect"], res); }
     if (url.pathname === "/api/publish") {
       const dir = videoDir(input.name), { title, description, madeForKids } = input;
       if (!dir || typeof title !== "string" || typeof description !== "string" || typeof madeForKids !== "boolean") return reply(res, 400, { message: "Fill in every field." });
-      const how = input.when === "private" ? ["--private"] : input.when === "public" ? ["--public"] : ["--at", String(input.when)];
+      const how = ["private", "unlisted", "public"].includes(input.when) ? [`--${input.when}`] : ["--at", String(input.when)];
       writeFileSync(path.join(dir, "publish.json"), JSON.stringify({ ...json(path.join(dir, "publish.json"), {}), title, description, madeForKids }, null, 2) + "\n");
       return tool(["publish", dir, ...how], res);
     }
@@ -136,8 +163,9 @@ export const server = createServer(async (req, res) => {
   } catch (e) { if (!res.headersSent) reply(res, 400, { message: e.message }); else res.end(); }
 });
 server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is in use. The panel may already be open at http://127.0.0.1:${PORT}. To use another port: PORT=4848 npm start` : e.message); process.exit(1); });
-for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { running?.kill("SIGTERM"); process.exit(0); });
+for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { running?.kill("SIGTERM"); signIn?.kill("SIGTERM"); process.exit(0); });
+spawn(process.execPath, [path.join(ROOT, "tools", "youtube.mjs"), "tidy"], { cwd: ROOT, stdio: "ignore" }).on("error", () => {});
 server.listen(PORT, "127.0.0.1", () => {
-  const address = `http://127.0.0.1:${server.address().port}`; console.log(`Viral Studio is open at ${address}\nPress Ctrl+C to close it.`);
+  const address = `http://127.0.0.1:${server.address().port}`; console.log(`AskReel is open at ${address}\nPress Ctrl+C to close it.`);
   if (!process.env.NO_OPEN) spawn(process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open", [address], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
 });
