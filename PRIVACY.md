@@ -31,4 +31,4 @@ The tool only opens their website and copies your caption. It sends them nothing
 
 ## Questions
 
-Open an [issue](https://github.com/mrttmz/viral-studio/issues). Issues are public, so leave out personal details.
+Open an [issue](https://github.com/mrttmz/askreel/issues). Issues are public, so leave out personal details.

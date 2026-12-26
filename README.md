@@ -67,8 +67,8 @@ You use the terminal only to start it. Everything else happens in your browser.
 **2. Download and start AskReel.**
 
 ```bash
-git clone https://github.com/mrttmz/viral-studio.git
-cd viral-studio
+git clone https://github.com/mrttmz/askreel.git
+cd askreel
 npm install
 npm start
 ```

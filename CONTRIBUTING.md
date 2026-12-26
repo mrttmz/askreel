@@ -8,7 +8,7 @@ Everyone is welcome, and small fixes count. You do not need to be a programmer: 
 - **Test on Windows or Linux** and report or fix what breaks. The tool was built on a Mac.
 - **Improve the videos.** Better rules in `docs/animation-guide.md`, or a clearer `producer` or `reviewer` agent.
 - **Add a publishing option** for another platform.
-- **Pick an [open issue](https://github.com/mrttmz/viral-studio/issues)**, or open one with your own idea.
+- **Pick an [open issue](https://github.com/mrttmz/askreel/issues)**, or open one with your own idea.
 
 For a big change, open an issue first so we can agree on the direction before you spend time on it.
 
@@ -17,8 +17,8 @@ For a big change, open an issue first so we can agree on the direction before yo
 1. Press **Fork** on GitHub, then clone your fork and create a branch:
 
    ```bash
-   git clone https://github.com/YOUR-NAME/viral-studio.git
-   cd viral-studio
+   git clone https://github.com/YOUR-NAME/askreel.git
+   cd askreel
    npm install
    git checkout -b my-change
    ```
