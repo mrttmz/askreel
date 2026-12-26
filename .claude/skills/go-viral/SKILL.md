@@ -8,7 +8,7 @@ Help someone who wants to make content that spreads. They may be a beginner. Spe
 If `studio/PROFILE.md` exists, show it in a few lines and ask: continue, change something, or start over. When starting over, move the old `studio/` files into `studio/archive/<date>/`; never delete them.
 
 ## 2. Ask
-Use the AskUserQuestion tool, one round at a time. Skip anything the user has already told you. Every question can be answered with "you decide"; then use the default and say so later.
+Use the AskUserQuestion tool, one round at a time. Skip anything the user has already told you. In the panel the answers arrive with the message, so do not ask them again. Every question can be answered with "you decide"; then use the default and say so later.
 
 **Round 1**
 1. Platforms (multi-select): YouTube, TikTok, Instagram, no limits. Default: no limits.
@@ -47,7 +47,7 @@ A short table: the idea, an example first second, why people would watch to the 
 Be honest: nobody can promise a viral hit. The plan is to test 3 series with 5 pieces each and make more of what the numbers support.
 
 ## 6. Make the first one
-Update `studio/STATUS.md` with the plan and go straight on to the `video` skill.
+Update `studio/STATUS.md` and write `studio/plan.json` with the plan (format in `CLAUDE.md`), including why this direction was chosen, and go straight on to the `video` skill.
 
 ## Money
 - Stay under the budget in the profile. Before suggesting a paid tool, give its current price from its own website, what it improves, and the free alternative.

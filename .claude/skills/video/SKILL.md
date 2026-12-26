@@ -7,4 +7,4 @@ description: Makes a new video, has it reviewed and shows it to the owner. Use f
 3. When it is done, give the `reviewer` agent only the path of the video folder. Do not add your own opinion.
 4. If the answer is FIX, have the `producer` make the fixes once, then check the changed frames yourself.
 5. Open the video for the owner. Give the title options and any remaining doubts.
-6. Update `studio/STATUS.md`.
+6. Update `studio/STATUS.md` and `studio/plan.json`.

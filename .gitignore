@@ -11,3 +11,6 @@ node_modules/
 !.claude/agents/
 !.claude/skills/
 /studio/
+
+# Third-party skill, installed locally
+/.claude/skills/visualize/

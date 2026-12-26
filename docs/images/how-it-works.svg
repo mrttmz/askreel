@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-label="You answer and choose, Claude makes and checks the video, you approve and publish, Claude learns from the numbers" font-family="Avenir Next, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="330" rx="20" fill="#0f173a"/>
+<rect x="50" y="38" width="22" height="10" rx="5" fill="#ff7a2f"/><text x="82" y="49" fill="#c3cbf2" font-size="19">You</text>
+<rect x="140" y="38" width="22" height="10" rx="5" fill="#7d8df0"/><text x="172" y="49" fill="#c3cbf2" font-size="19">Claude</text>
+<path d="M100 175 C183 175 183 175 267 175 C350 175 350 125 433 125 C517 125 517 125 600 125 C683 125 683 175 767 175 C850 175 850 175 933 175 C1017 175 1017 125 1100 125" fill="none" stroke="#39458f" stroke-width="8"/>
+<path d="M1100 98 C1100 40 433 40 433 90" fill="none" stroke="#39458f" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round"/><path d="M424 82 L433 96 L442 82" fill="none" stroke="#7d8df0" stroke-width="4" stroke-linecap="round"/><text x="767" y="44" fill="#c3cbf2" font-size="17" text-anchor="middle">next video</text>
+<circle cx="100" cy="175" r="26" fill="#ff7a2f"/><text x="100" y="183" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">1</text><text x="100" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Answer</text>
+<text x="100" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">A short</text>
+<text x="100" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">form</text>
+<circle cx="267" cy="175" r="26" fill="#ff7a2f"/><text x="267" y="183" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">2</text><text x="267" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Choose</text>
+<text x="267" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">One of</text>
+<text x="267" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">3 directions</text>
+<circle cx="433" cy="125" r="26" fill="#7d8df0"/><text x="433" y="133" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">3</text><text x="433" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Make</text>
+<text x="433" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">Script, animation,</text>
+<text x="433" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">sound</text>
+<circle cx="600" cy="125" r="26" fill="#7d8df0"/><text x="600" y="133" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">4</text><text x="600" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Check</text>
+<text x="600" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">A second</text>
+<text x="600" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">agent reviews</text>
+<circle cx="767" cy="175" r="26" fill="#ff7a2f"/><text x="767" y="183" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">5</text><text x="767" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Approve</text>
+<text x="767" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">You watch</text>
+<text x="767" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">it first</text>
+<circle cx="933" cy="175" r="26" fill="#ff7a2f"/><text x="933" y="183" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">6</text><text x="933" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Publish</text>
+<text x="933" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">One button</text>
+<text x="933" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">for YouTube</text>
+<circle cx="1100" cy="125" r="26" fill="#7d8df0"/><text x="1100" y="133" fill="#0f173a" font-size="23" font-weight="800" text-anchor="middle">7</text><text x="1100" y="245" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">Learn</text>
+<text x="1100" y="271" fill="#c3cbf2" font-size="16" text-anchor="middle">Numbers shape</text>
+<text x="1100" y="291" fill="#c3cbf2" font-size="16" text-anchor="middle">the next</text>
+</svg>
